@@ -72,7 +72,7 @@ export default function HomePage() {
         ) : (
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {skills.map((s) => (
-              <SkillCard key={s.id} skillId={s.id} slug={s.slug} name={s.name} schedule={s.schedule} active={s.active} />
+              <SkillCard key={s.id} skillId={s.id} name={s.name} schedule={s.schedule} active={s.active} />
             ))}
           </div>
         )}
@@ -103,13 +103,11 @@ export default function HomePage() {
 
 function SkillCard({
   skillId,
-  slug,
   name,
   schedule,
   active,
 }: {
   skillId: string;
-  slug: string;
   name: string;
   schedule: string;
   active: boolean;

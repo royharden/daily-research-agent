@@ -1,10 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { useParams, Link } from "react-router-dom";
-import { Download, FileText, Globe, Rss, ArrowRight } from "lucide-react";
-import ReactMarkdown from "react-markdown";
+import { Download, FileText, Rss, ArrowRight } from "lucide-react";
 import { supabase } from "@/lib/supabase";
-import type { Digest, Run, Item, Skill } from "@/lib/types";
-import { useMode } from "@/context/ModeContext";
+import type { Digest, Item, Skill } from "@/lib/types";
 
 const sourceIcon = (source: string) =>
   source === "hn" ? (
@@ -24,7 +22,6 @@ export default function DigestPage() {
   const [items, setItems] = useState<Item[]>([]);
   const [loading, setLoading] = useState(true);
   const [notFound, setNotFound] = useState(false);
-  const { mode } = useMode();
 
   useEffect(() => {
     let cancelled = false;

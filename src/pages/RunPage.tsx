@@ -4,17 +4,16 @@ import { Globe, RefreshCw, ArrowLeft, Check, X, CircleDot } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import type { Run, Item, Skill } from "@/lib/types";
 import { findDemoRun } from "@/lib/demoData";
-import { useMode } from "@/context/ModeContext";
 
 const steps = ["fetch", "dedupe", "Jev", "rank", "digest"] as const;
 
 export default function RunPage() {
   const { skillId = "" } = useParams();
-  const { mode } = useMode();
   const [skill, setSkill] = useState<Skill | null>(null);
   const [run, setRun] = useState<Run | null>(null);
   const [items, setItems] = useState<Item[]>([]);
-  const [digestSlug, setDigestSlug] = useState<string | null>(null);
+  // Nothing in this page assigns the digest slug, so the link below stays hidden.
+  const [digestSlug] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [offline, setOffline] = useState(false);
 

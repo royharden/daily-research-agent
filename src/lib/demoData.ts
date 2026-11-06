@@ -48,8 +48,6 @@ function mkItem(
   };
 }
 
-const now = Date.now();
-
 // ---------- AI agents digest ----------
 
 const agentsItems: Item[] = [
