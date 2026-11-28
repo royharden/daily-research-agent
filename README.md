@@ -58,6 +58,20 @@ npm install
 npm run dev
 ```
 
+## Checks and offline replay
+
+These run locally with no paid providers:
+
+| Command | What it does |
+|---|---|
+| `npm run typecheck` | TypeScript check of the app |
+| `npm run build` | Production Vite build |
+| `npm run test:config` | Guards the scheduling migration against embedded JWT credentials |
+| `npm run offline-replay` | Replays the recorded "AI agents digest" run through the shipped ranking code and prints the headline, kept URLs and cited bullet URLs |
+| `npm run test:journey` | Replay test, then writes the digest to a local Postgres (Docker, host port 25900) and reads it back from a second process |
+
+Digest writes and slug lookups share one module, `src/lib/digestStore.ts`, used by both the `write-digest` Edge Function and the digest page; the template (mock) writer publishes through the same path.
+
 Saving a skill with an edited schedule upserts a matching `pg_cron` job (managed by the app); "Pause" removes it and "Resume" recreates it at the same UTC time. "Run now" invokes `run-skill` directly.
 
 ## Env vars
