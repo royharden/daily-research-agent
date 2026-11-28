@@ -15,6 +15,7 @@ import {
   timingSafeEqual,
 } from "../_shared/deno-utils.ts";
 import { serviceClient, tryIncrementUsage } from "../_shared/usage.ts";
+import { mockDigest, saveDigestContent } from "../../../src/lib/digestStore.ts";
 
 const MAX_BODY_BYTES = 64 * 1024;
 const LLM_TIMEOUT_MS = 60_000;
@@ -82,19 +83,6 @@ function validateItems(raw: unknown): DigestItem[] {
     if (!isHttpUrl(item.url, LIMITS.url)) throw new HttpError(422, `items[${i}].url must be an http(s) URL`);
     return item;
   });
-}
-
-function mockDigest(skillName: string, items: DigestItem[]): DigestContent {
-  const top = items[0];
-  return {
-    headline: `${skillName}: ${items.length} picks for this morning`,
-    bullets: items.map((it) => ({
-      text: `${it.title}${it.summary ? ` — ${truncate(it.summary, 140)}` : ""}`,
-      item_url: it.url,
-    })),
-    full_read: top ? { item_url: top.url, why: "Highest-ranked item by relevance and substance." } : null,
-    themes: [...new Set(items.map((i) => i.kind))].slice(0, 3),
-  };
 }
 
 function buildPrompt(skillName: string, outputInstructions: string, items: DigestItem[]): { system: string; user: string } {
@@ -220,15 +208,16 @@ Deno.serve(async (req: Request) => {
       content = mockDigest(skillName, items);
     }
 
-    const slug = `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
-    const { data: digest, error: insErr } = await db
-      .from("digests")
-      .insert({ slug, run_id: runId ?? null, skill_id: skillId, content, writer_mode: mode })
-      .select()
-      .maybeSingle();
-    if (insErr || !digest) return json({ error: "could not save digest" }, 500);
+    if (!content || typeof skillId !== "string") return json({ error: "could not save digest" }, 500);
+    const saved = await saveDigestContent(db, {
+      skillId,
+      runId: typeof runId === "string" ? runId : null,
+      content,
+      writerMode: mode,
+    });
+    if ("error" in saved) return json({ error: saved.error }, 500);
 
-    return json({ slug: digest.slug, content, writer_mode: mode });
+    return json(saved);
   } catch (err) {
     if (err instanceof HttpError) return json({ error: err.message }, err.status);
     console.error("write-digest error", (err as Error).message);

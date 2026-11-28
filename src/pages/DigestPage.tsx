@@ -3,6 +3,7 @@ import { useParams, Link } from "react-router-dom";
 import { Download, FileText, Globe, Rss, ArrowRight } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import { supabase } from "@/lib/supabase";
+import { readDigestBySlug } from "@/lib/digestStore";
 import type { Digest, Run, Item, Skill } from "@/lib/types";
 import { useMode } from "@/context/ModeContext";
 
@@ -29,7 +30,7 @@ export default function DigestPage() {
   useEffect(() => {
     let cancelled = false;
     (async () => {
-      const { data } = await supabase.from("digests").select("*").eq("slug", slug).maybeSingle();
+      const data = await readDigestBySlug(supabase, slug);
       if (cancelled) return;
       if (!data) {
         setNotFound(true);

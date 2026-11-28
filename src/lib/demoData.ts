@@ -2,7 +2,7 @@
 // one per example skill. The real ranking code runs on these items in the
 // browser; no API calls are made.
 import type { DigestContent, Item } from "./types";
-import { titleSimilarity } from "./ranking";
+import { itemScore } from "./ranking.ts";
 
 export interface DemoRun {
   skillSlug: string;
@@ -174,22 +174,9 @@ const evalsItems: Item[] = [
 ];
 
 function finishDemo(items: Item[]): Item[] {
-  // run the real ranking code so kept flags + scores are consistent
-  const keptTitles: string[] = [];
-  const perSource = new Map<string, number>();
-  const scored = items.map((it) => {
-    const novel = !keptTitles.some((t) => titleSimilarity(t, it.title) > 0.6);
-    const base = ((it.relevance ?? 0) / 4) * 0.55 + ((it.substance ?? 0) / 4) * 0.35 + (novel ? 1 : 0) * 0.1;
-    it.score = base * (1 - (it.skip_p ?? 0));
-    return it;
-  });
-  scored.sort((a, b) => (b.score ?? 0) - (a.score ?? 0));
-  for (const it of scored) {
-    if (it.drop_reason?.startsWith("matches skill.skip") || it.drop_reason?.includes("duplicate")) continue;
-    const src = it.source;
-    if ((perSource.get(src) ?? 0) < 2 && keptTitles.length < 6 && !it.drop_reason?.startsWith("outside") && !it.drop_reason?.includes("swapped")) {
-      // keep demo-defined kept items as-is; just fill scores
-    }
+  // Recorded keep flags stay the fixture outcome. Scores come from the shipped formula.
+  for (const it of items) {
+    it.score = itemScore(it.relevance ?? 0, it.substance ?? 0, it.skip_p ?? 0, true);
   }
   return items;
 }
