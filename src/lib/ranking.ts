@@ -1,5 +1,4 @@
 // Frontend mirror of supabase/functions/_shared/ranking.ts + similarity.ts.
-import type { Item } from "./types";
 
 export function titleSimilarity(a: string, b: string): number {
   const norm = (s: string) =>

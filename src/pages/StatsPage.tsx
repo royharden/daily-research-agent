@@ -3,7 +3,7 @@ import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, LineChart, L
 import { Coins, Zap } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import type { Run } from "@/lib/types";
-import { LLM_TOKENS_PER_ITEM, JEV_TOKENS_PER_ITEM, LLM_COST_PER_MTOK, JEV_COST_PER_MTOK } from "@/lib/ranking";
+import { LLM_TOKENS_PER_ITEM, JEV_TOKENS_PER_ITEM, LLM_COST_PER_MTOK } from "@/lib/ranking";
 
 export default function StatsPage() {
   const [runs, setRuns] = useState<Run[]>([]);
